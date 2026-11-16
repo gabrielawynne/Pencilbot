@@ -1,6 +1,5 @@
 import asyncio
 import os
-import time
 import discord
 from discord.ext import commands
 from openai import OpenAI
@@ -18,7 +17,6 @@ class FoodReview(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.ai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-        self.cooldowns = {}
         self.off_topic_streak = 0
         self.off_topic_messages = []
 
@@ -71,75 +69,9 @@ class FoodReview(commands.Cog):
                 await message.channel.send(reply)
             return
 
+        # Food images reset the off-topic streak; meals are no longer AI-rated.
         self.off_topic_streak = 0
         self.off_topic_messages = []
-
-        attachment = message.attachments[0]
-
-        user_id = message.author.id
-        now = time.time()
-
-        if user_id in self.cooldowns:
-            if now - self.cooldowns[user_id] < 5:
-                return
-
-        self.cooldowns[user_id] = now
-
-        image_url = attachment.url
-
-        async with message.channel.typing():
-            try:
-                response = await asyncio.to_thread(
-                    self.ai.chat.completions.create,
-                    model="gpt-4o-mini",
-                    messages=[
-                        {
-                            "role": "system",
-                            "content": (
-                                "You are a funny, laid-back food critic in a Discord server.\n"
-                                "You speak casually and conversationally, inspired by Anthony Bourdain but NOT harsh.\n"
-                                "You are honest, but never rude or insulting.\n"
-                                "Criticism should be light, playful, and constructive—not mean.\n\n"
-
-                                "You prefer home cooking and give slightly higher ratings to homemade meals.\n"
-                                "Snacks are welcome and should be rated appropriately for snacks.\n"
-                                "Do not compare snacks to full meals.\n\n"
-
-                                "Try to identify which restaurant the food is from and mention it if possible.\n\n"
-
-                                "If the image is not food, say 'Not food lil bro' and give 0/10.\n"
-                                "If the meal is less than or equal to 2/10, say 'dawg wth is that??? 😭😭'.\n"
-
-                                "Format EXACTLY like:\n"
-                                "Description. X/10\n\n"
-                                "End with ONE single word on a new line describing the meal.\n"
-                                "Do NOT include any label.\n\n"
-
-                                "Keep it under 50 words."
-                            )
-                        },
-                        {
-                            "role": "user",
-                            "content": [
-                                {"type": "text", "text": f"Analyze this meal.{f' The user says: {message.content}' if message.content else ''}"},
-                                {"type": "image_url", "image_url": {"url": image_url}}
-                            ]
-                        }
-                    ]
-                )
-
-                track_usage(self.bot, response)
-
-                reply = response.choices[0].message.content
-
-                if len(reply) > 2000:
-                    reply = reply[:1990] + "..."
-
-                await message.reply(reply, mention_author=False)
-
-            except Exception as e:
-                print(e)
-                await message.channel.send("Error analyzing meal.")
 
 async def setup(bot):
     await bot.add_cog(FoodReview(bot))

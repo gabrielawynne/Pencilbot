@@ -90,7 +90,7 @@ class Help(commands.Cog):
         embed.add_field(
             name="Auto Features",
             value=(
-                "**Food review** — post a food image in the food channel to get an AI review\n"
+                "**Food channel** — the bot nudges off-topic chat back to food\n"
                 "**Vote reactions** — thumbs up/down auto-added to media in vote channels\n"
                 "**Heart reactions** — heart auto-added to media in heart channels"
             ),
