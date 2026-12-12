@@ -16,6 +16,7 @@ intents.guilds = True
 class Bot(commands.Bot):
     async def setup_hook(self):
         await self.load_extension("cogs.admin")
+        await self.load_extension("cogs.warn")
         await self.load_extension("cogs.reactions")
         await self.load_extension("cogs.weekly")
         await self.load_extension("cogs.pfp")
