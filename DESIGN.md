@@ -1,4 +1,4 @@
-# discordbot: System Design
+# pencilbot: System Design
 
 How the bot is put together, what was chosen, why, and what I'd change next.
 

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="logo.svg" alt="ASCII robot" width="150">
+<img src="logo.svg" alt="pencilbot" width="150">
 
-# discordbot
+# pencilbot
 
 **An always-on helper for one Discord server.**
 Auto-reactions, server logs, a food-channel AI, weekly winners, and daily weather.
@@ -86,7 +86,3 @@ Log events: `member_join`, `member_leave`, `voice_join`, `voice_leave`, `voice_m
    ```
    python main.py
    ```
-
----
-
-<sub>Header art: ASCII conversion of [Cartoon Robot](https://commons.wikimedia.org/wiki/File:Cartoon_Robot.svg) (CC0).</sub>
