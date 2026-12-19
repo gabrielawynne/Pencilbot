@@ -79,6 +79,99 @@ class Warn(commands.Cog):
         else:
             raise error
 
+    @commands.command(aliases=["warnlb"])
+    @commands.guild_only()
+    async def warnboard(self, ctx):
+        prefix = f"{ctx.guild.id}:"
+        counts = sorted(
+            ((int(k[len(prefix):]), len(v)) for k, v in load_warnings().items() if k.startswith(prefix) and v),
+            key=lambda x: x[1], reverse=True,
+        )[:10]
+        if not counts:
+            await ctx.send("No one has been warned yet.")
+            return
+        medals = ["🥇", "🥈", "🥉"]
+        lines = [f"{medals[i] if i < 3 else f'`{i + 1}.`'} <@{uid}> — **{n}** warning{'s' if n != 1 else ''}"
+                 for i, (uid, n) in enumerate(counts)]
+        embed = discord.Embed(title="⚠️ Warning Leaderboard", description="\n".join(lines), color=0xfaa61a)
+        await ctx.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+
+    @commands.command()
+    @commands.guild_only()
+    async def warnings(self, ctx, member: discord.Member = None):
+        member = member or ctx.author
+        entries = load_warnings().get(f"{ctx.guild.id}:{member.id}", [])
+        if not entries:
+            await ctx.send(f"{member.display_name} has no warnings.")
+            return
+        view = WarningPager(ctx.author.id, member, entries)
+        view.message = await ctx.send(embed=view.page(), view=view)
+
+    @warnings.error
+    async def warnings_error(self, ctx, error):
+        if isinstance(error, commands.MemberNotFound):
+            await ctx.reply("I couldn't find that member. Usage: `!warnings [@member]`")
+        else:
+            raise error
+
+
+class WarningPager(discord.ui.View):
+    """Prev/next buttons that flip through one member's warnings, newest first."""
+
+    def __init__(self, owner_id, member, entries):
+        super().__init__(timeout=120)
+        self.owner_id = owner_id
+        self.member = member
+        self.entries = list(reversed(entries))
+        self.i = 0
+        self.message = None
+        self.sync()
+
+    def sync(self):
+        self.prev.disabled = self.i == 0
+        self.next.disabled = self.i == len(self.entries) - 1
+
+    def page(self):
+        e = self.entries[self.i]
+        n = len(self.entries)
+        embed = discord.Embed(
+            title=f"⚠️ Warnings for {self.member.display_name}",
+            description=f"Warning **{n - self.i}** of **{n}**",
+            color=0xfaa61a,
+        )
+        embed.add_field(name="Reason", value=e["reason"], inline=False)
+        embed.add_field(name="Warned by", value=f"<@{e['by']}>", inline=True)
+        when = datetime.fromisoformat(e["at"])
+        embed.add_field(name="When", value=discord.utils.format_dt(when, "R"), inline=True)
+        embed.set_thumbnail(url=self.member.display_avatar.url)
+        return embed
+
+    async def interaction_check(self, interaction):
+        if interaction.user.id != self.owner_id:
+            await interaction.response.send_message("Run `!warnings` yourself to flip through these.", ephemeral=True)
+            return False
+        return True
+
+    async def flip(self, interaction, step):
+        self.i += step
+        self.sync()
+        await interaction.response.edit_message(embed=self.page(), view=self)
+
+    @discord.ui.button(label="◀ Newer", style=discord.ButtonStyle.secondary)
+    async def prev(self, interaction, button):
+        await self.flip(interaction, -1)
+
+    @discord.ui.button(label="Older ▶", style=discord.ButtonStyle.secondary)
+    async def next(self, interaction, button):
+        await self.flip(interaction, 1)
+
+    async def on_timeout(self):
+        if self.message:
+            try:
+                await self.message.edit(view=None)
+            except discord.HTTPException:
+                pass
+
 
 async def setup(bot):
     await bot.add_cog(Warn(bot))

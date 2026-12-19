@@ -18,7 +18,7 @@ Auto-reactions, server logs, a food-channel AI, weekly winners, and daily weathe
 - **Server Logging** — logs member joins/leaves, voice activity, message edits/deletes, role changes, and reactions
 - **Weekly Winner** — automatically finds and announces the most-liked post in a vote channel on a schedule
 - **Daily Weather** — 6 am forecast (high, low, rain chance) for a configured city, via Open-Meteo
-- **Moderation** — bulk delete messages by count or time window, and `!warn` with a per-member warning record
+- **Moderation** — bulk delete messages by count or time window, `!warn` with a per-member warning record, `!warnings` to flip through them, and a `!warnboard` leaderboard
 
 ## Commands
 
@@ -38,6 +38,8 @@ Auto-reactions, server logs, a food-channel AI, weekly winners, and daily weathe
 | `!mop <amount>` | Delete up to 100 messages in the current channel |
 | `!mop recent [minutes]` | Delete messages from the last N minutes (default: 5) |
 | `!warn @member <reason>` | Warn a member and record it (allowed users only) |
+| `!warnings [@member]` | Flip through a member's warnings with buttons, newest first (defaults to you) |
+| `!warnboard` | Top 10 most-warned members in the server (alias `!warnlb`) |
 
 ### Logging
 | Command | Description |

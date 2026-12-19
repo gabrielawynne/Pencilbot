@@ -18,6 +18,9 @@ SECTIONS = [
             ("!mop",         "<amount>",   "Bulk delete up to 100 messages in the current channel"),
             ("!mop recent",  "[minutes]",  "Delete messages from the last N minutes (default: 5)"),
             ("!setfoodchannel", "<channel_id>", "Set the food review channel"),
+            ("!warn",       "@member <reason>", "Warn a member (restricted)"),
+            ("!warnings",   "[@member]",  "Flip through a member's warnings"),
+            ("!warnboard",  "",           "Top 10 most-warned members (alias: !warnlb)"),
         ]
     },
     {
