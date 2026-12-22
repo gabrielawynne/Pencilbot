@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="logo.svg" alt="pencilbot" width="150">
+<img src="logo.svg" alt="Pencilbot logo" width="150">
 
-# pencilbot
+# Pencilbot
 
 **An always-on helper for one Discord server.**
 Auto-reactions, server logs, a food-channel AI, weekly winners, and daily weather.
